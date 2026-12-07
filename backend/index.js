@@ -7,6 +7,7 @@ import categoryRoutes from "./routes/category.routes.js";
 import productRoutes from "./routes/product.route.js";
 import UserRouter from "./routes/user.routes.js";
 import cookieParser from "cookie-parser";
+import searchRouter from "./routes/search.route.js";
 
 dotenv.config();
 
@@ -87,6 +88,7 @@ app.get("/", (req, res) => {
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/user",UserRouter);
+app.use("/api/search",searchRouter)
 
 // Local Development
 const PORT = process.env.PORT || 5001;

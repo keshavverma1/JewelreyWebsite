@@ -2,9 +2,9 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Auth } from "../context/AuthContext";
 
-const LOGO = "http://localhost:5173/pk-logo.png";
+const LOGO = "https://res.cloudinary.com/dvr0vpuuk/image/upload/v1794597242/PK_logo_fjwadp.png";
 const GOLD = "#d4a64a";
-const WHATSAPP_NUMBER = "91XXXXXXXXXX"; // apna number yahan daal dena
+const WHATSAPP_NUMBER = "918171547808"; 
 
 export default function CartDrawer({ open, onClose, items }) {
   // Auth context se cart / setCart aana chahiye (wishlist jaisa hi)

@@ -26,6 +26,7 @@ import Instagram from "./Pages/Instagram";
 import Facebook from "./Pages/Facebook";
 import Youtube from "./Pages/Youtube";
 import Whatsapp from "./Pages/Whatsapp";
+import SearchPage from "./Pages/Search";
 function App() {
   const [loading, setLoading] = useState(true);
   const { wishOpen, setWishOpen , cartOpen, setCartOpen } = React.useContext(Auth);
@@ -35,9 +36,7 @@ function App() {
     setLoading(false);
   }, 3000);
 
-  if (loading) {
-    return <PKLoader />;
-  }
+
   return (
     <>
     <Toaster />
@@ -67,6 +66,7 @@ function App() {
         <Route path="/facebook" element={<Facebook></Facebook>} />
         <Route path="/youtube" element={<Youtube></Youtube>} />
         <Route path="/whatsapp" element={<Whatsapp></Whatsapp>} />
+        <Route path="/search" element={<SearchPage></SearchPage>} />
         <Route path="*" element={<NotFound></NotFound>}/>
        
       </Routes>

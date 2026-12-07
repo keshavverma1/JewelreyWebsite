@@ -117,7 +117,6 @@ const PLACEHOLDERS = [
 // Announcement bar ke rotating messages (apne hisaab se badlo)
 const DEFAULT_ANNOUNCEMENTS = [
   "Festive collection is now live",
-  "Free shipping on all orders",
   "Certified & hallmarked jewellery",
   "Easy returns, assured quality",
 ];
