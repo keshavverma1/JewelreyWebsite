@@ -3,9 +3,9 @@ import logo from "/pk-logo.png";
 import qr from "/pk-qr.png";
 import { Link } from "react-router-dom";
 
-const PHONE_DISPLAY = "+91 9897547808";
-const PHONE_TEL = "+919897547808";
-const WHATSAPP = "https://wa.me/919897547808";
+const PHONE_DISPLAY = import.meta.env.VITE_WHATSAPP_NUMBER;
+const PHONE_TEL = "+918171547808";
+const WHATSAPP = `https://wa.me/${import.meta.env.VITE_WHATSAPP_NUMBER}`;
 
 // All Main Categories
 const mainCategories = [
@@ -184,7 +184,7 @@ export default function Footer({ notchColor = "#ffffff" }) {
 
           <div className="flex gap-3.5">
             <IconLink
-              href={WHATSAPP}
+              href={"/whatsapp"}
               label="WhatsApp"
               name="whatsapp"
             />
@@ -211,9 +211,9 @@ export default function Footer({ notchColor = "#ffffff" }) {
         </h3>
 
         <div className="flex gap-3.5">
-          <IconLink href="#" label="Instagram" name="instagram" />
-          <IconLink href="#" label="Facebook" name="facebook" />
-          <IconLink href="#" label="YouTube" name="youtube" />
+          <IconLink href="/instagram" label="Instagram" name="instagram" />
+          <IconLink href="/facebook" label="Facebook" name="facebook" />
+          <IconLink href="/youtube" label="YouTube" name="youtube" />
         </div>
       </div>
 
@@ -226,13 +226,13 @@ export default function Footer({ notchColor = "#ffffff" }) {
 
         <nav className="flex flex-wrap gap-4">
           {legalLinks.map((item) => (
-            <a
+            <Link
               key={item.label}
-              href={item.href}
+              to={item.href}
               className="hover:text-[#c8923a]"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
       </div>

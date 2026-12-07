@@ -15,6 +15,7 @@ import MenuPopupState from "../SmallComponents/MenuPopupState";
  *
  * <Navbar />
  * <Navbar cartCount={3} announcement="Festive collection is live" onSearch={(q) => navigate(`/search?q=${q}`)} />
+ * <Navbar announcement={["Msg 1", "Msg 2"]} />  // array do to rotate hoga
  */
 
 const LOGO = "/pk-logo.png";
@@ -111,6 +112,14 @@ const PLACEHOLDERS = [
   "Search for ladies ring",
   "Search for pendant",
   "Search for wedding collection",
+];
+
+// Announcement bar ke rotating messages (apne hisaab se badlo)
+const DEFAULT_ANNOUNCEMENTS = [
+  "Festive collection is now live",
+  "Free shipping on all orders",
+  "Certified & hallmarked jewellery",
+  "Easy returns, assured quality",
 ];
 
 /* ---------- Icons (inline SVG, koi extra package nahi chahiye) ---------- */
@@ -259,7 +268,7 @@ function SearchBar({
 function Navbar({
   links: linksProp, // optional: khud links pass karna ho to (API fetch skip hota hai)
   cartCount = 0,
-  announcement = "Festive collection is now live",
+  announcement = DEFAULT_ANNOUNCEMENTS, // string ya array dono chalega
   onSearch,
   onImageSearch,
   onVoiceSearch,
@@ -268,13 +277,34 @@ function Navbar({
 }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const {setCartOpen} = React.useContext(Auth);
+  const { setCartOpen } = React.useContext(Auth);
   const [open, setOpen] = useState(false);
   const [showBar, setShowBar] = useState(Boolean(announcement));
   const [query, setQuery] = useState("");
   const [phIndex, setPhIndex] = useState(0);
   const [expanded, setExpanded] = useState(null); // mobile me subcategory open/close
   const [categories, setCategories] = useState([]);
+
+  // announcement messages (string ya array -> hamesha array)
+  const messages = useMemo(
+    () =>
+      (Array.isArray(announcement) ? announcement : [announcement]).filter(
+        Boolean,
+      ),
+    [announcement],
+  );
+  const [annIndex, setAnnIndex] = useState(0);
+  const [annPaused, setAnnPaused] = useState(false);
+
+  // announcement rotate (4.5s), hover par pause
+  useEffect(() => {
+    if (!showBar || annPaused || messages.length < 2) return;
+    const t = setInterval(
+      () => setAnnIndex((i) => (i + 1) % messages.length),
+      4500,
+    );
+    return () => clearInterval(t);
+  }, [showBar, annPaused, messages.length]);
 
   // categories fetch (sirf jab links prop na diya ho)
   useEffect(() => {
@@ -363,10 +393,64 @@ function Navbar({
     <>
       {/* ===== Announcement bar ===== */}
       {showBar && (
-        <div className="relative bg-gradient-to-r from-[#4a0006] via-[#7a0a10] to-[#4a0006] text-[#fbe9c2]">
-          <p className="mx-auto max-w-7xl px-10 py-2.5 text-center text-[13px] font-medium tracking-wide sm:text-[15px]">
-            ✦ {announcement} ✦
-          </p>
+        <div
+          className="relative overflow-hidden bg-gradient-to-r from-[#4a0006] via-[#7a0a10] to-[#4a0006] text-[#fbe9c2]"
+          onMouseEnter={() => setAnnPaused(true)}
+          onMouseLeave={() => setAnnPaused(false)}
+        >
+          {/* gold shimmer sweep */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-[#fbe9c2]/15 to-transparent"
+            style={{ animation: "pkShimmer 5s ease-in-out infinite" }}
+          />
+          <style>{`
+            @keyframes pkShimmer {
+              0%   { transform: translateX(0); }
+              60%, 100% { transform: translateX(450%); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              [style*="pkShimmer"] { animation: none !important; }
+            }
+          `}</style>
+
+          <div className="relative mx-auto h-10 max-w-7xl px-10 sm:h-11">
+            {messages.map((m, i) => (
+<div className="relative mx-auto h-8 max-w-7xl px-8 sm:h-9 sm:px-10">
+  {messages.map((m, i) => (
+    <p
+      key={m}
+      aria-hidden={i !== annIndex}
+      aria-live="polite"
+      className={`absolute inset-0 flex items-center justify-center gap-1.5 px-8 text-center text-[9px] font-medium uppercase leading-tight tracking-[0.08em] transition-all duration-700 ease-out min-[400px]:text-[10px] sm:gap-2 sm:px-10 sm:text-[11px] sm:tracking-[0.12em] lg:text-[12px] ${
+        i === annIndex
+          ? "translate-y-0 opacity-100 blur-0"
+          : "pointer-events-none translate-y-3 opacity-0 blur-[2px]"
+      }`}
+    >
+      <span className="text-[8px] text-[#e0b252] sm:text-[9px]">✦</span>
+      <span>{m}</span>
+      <span className="text-[8px] text-[#e0b252] sm:text-[9px]">✦</span>
+    </p>
+  ))}
+</div>
+            ))}
+          </div>
+
+          {/* progress dots */}
+          {messages.length > 1 && (
+            <div className="absolute bottom-1 left-1/2 flex -translate-x-1/2 gap-1.5">
+              {messages.map((m, i) => (
+                <span
+                  key={m}
+                  className={`h-[3px] rounded-full bg-[#e0b252] transition-all duration-500 ${
+                    i === annIndex ? "w-4 opacity-90" : "w-1.5 opacity-30"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+
           <button
             type="button"
             onClick={() => setShowBar(false)}
@@ -411,7 +495,7 @@ function Navbar({
             {/* right: icons */}
             <div className="flex items-center gap-0.5 sm:gap-1.5">
               <IconBtn label="Signup" href="">
-               <MenuPopupState />
+                <MenuPopupState />
               </IconBtn>
               <IconBtn>
                 <button
@@ -429,7 +513,7 @@ function Navbar({
                 </IconBtn>
               </span>
               <IconBtn label="Cart" href="" badge={cartCount}>
-              <button
+                <button
                   className="grid h-10 w-10 place-items-center rounded-full text-[#8a1c1c] hover:bg-[#fbf1dc]"
                   label="Cart"
                   onClick={() => setCartOpen(true)}
@@ -437,7 +521,6 @@ function Navbar({
                 >
                   <BagIcon />
                 </button>
-                
               </IconBtn>
             </div>
           </div>
@@ -611,7 +694,6 @@ function Navbar({
             {[
               { label: "Account", href: "/Signup", Icon: UserIcon },
               { label: "Wishlist", href: "", Icon: HeartIcon },
-             
             ].map(({ label, href, Icon }) => (
               <Link
                 key={label}

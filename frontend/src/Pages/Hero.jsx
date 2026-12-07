@@ -19,7 +19,7 @@ import { Auth } from "../context/AuthContext.jsx";
 import { Link } from "react-router-dom";
 
 /* ---------- Config ---------- */
-const WHATSAPP_NUMBER = "91XXXXXXXXXX"; // country code ke saath, bina +
+const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER; // country code ke saath, bina +
 
 const waLink = (p) => {
   const msg = `Hello PK Jewellery, I'm interested in "${p.name}" (SKU: ${p.sku}). Please share the price, material, weight, sizing and availability.`;
@@ -182,15 +182,15 @@ function ProductCard({ p }) {
         </p>
 
         <a
-          href={waLink(p)}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-[#7a0a10] px-5 py-2.5 text-[14px] font-medium text-[#fbe9c2] transition hover:bg-[#4a0006] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b8760a] focus-visible:ring-offset-2"
-        >
-          <FaWhatsapp className="h-4 w-4" />
-          Enquire on WhatsApp
-        </a>
+  href={waLink(p)}
+  target="_blank"
+  rel="noopener noreferrer"
+  onClick={(e) => e.stopPropagation()}
+  className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-[14px] font-medium text-white transition hover:bg-[#128C7E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
+>
+  <FaWhatsapp className="h-4 w-4" />
+  Enquire on WhatsApp
+</a>
       </div>
     </article>
   );

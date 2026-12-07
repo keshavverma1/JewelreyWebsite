@@ -21,6 +21,11 @@ import toast, { Toaster } from 'react-hot-toast';
 import ForgetPasswordOne from "./ForgetPages/ForgetPasswordOne";
 import ForgetPasswordTwo from "./ForgetPages/ForgetPasswordTwo";
 import ResetPassowrd from "./ForgetPages/ResetPassowrd";
+import NotFound from "./Pages/NotFound";
+import Instagram from "./Pages/Instagram";
+import Facebook from "./Pages/Facebook";
+import Youtube from "./Pages/Youtube";
+import Whatsapp from "./Pages/Whatsapp";
 function App() {
   const [loading, setLoading] = useState(true);
   const { wishOpen, setWishOpen , cartOpen, setCartOpen } = React.useContext(Auth);
@@ -58,6 +63,11 @@ function App() {
         <Route path="/ForgetPasswordOne" element={<ForgetPasswordOne />} />
         <Route path="/ForgetPasswordTwo" element={<ForgetPasswordTwo />} />
         <Route path="/reset-password" element={<ResetPassowrd></ResetPassowrd>} />
+        <Route path="/instagram" element={<Instagram></Instagram>} />
+        <Route path="/facebook" element={<Facebook></Facebook>} />
+        <Route path="/youtube" element={<Youtube></Youtube>} />
+        <Route path="/whatsapp" element={<Whatsapp></Whatsapp>} />
+        <Route path="*" element={<NotFound></NotFound>}/>
        
       </Routes>
       {path !== "/Signup" && path !== "/Login"  && path !== "/ForgetPasswordOne" && path !== "/ForgetPasswordTwo" && path !== "/reset-password" && path !== "/otp-verification" && <Footer />}

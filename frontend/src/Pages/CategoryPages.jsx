@@ -2,6 +2,8 @@ import React from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../api/api";
 import { Auth } from "../context/AuthContext";
+import NotFound from "./NotFound";
+
 
 const WHATSAPP_NUMBER = "918171547808";
 const PAGE_SIZE = 12;
@@ -218,9 +220,7 @@ const ProductCard = React.memo(({ product, wishlist, setWishlist }) => {
   const productUrl = `/product/${product.sku}/${product._id}`;
 
   const displayName = product.name || product.title || "PK Jewellery";
-  const isWishlisted = wishlist.some(
-  (item) => item._id === product._id
-);
+  const isWishlisted = wishlist.some((item) => item._id === product._id);
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--pk-line)] bg-[var(--pk-card)] shadow-[0_1px_2px_rgba(59,26,26,0.05)] motion-safe:transition-all motion-safe:duration-300 hover:-translate-y-1 hover:border-[var(--pk-gold)]/50 hover:shadow-[0_20px_40px_-18px_rgba(107,15,26,0.35)]">
@@ -276,13 +276,11 @@ const ProductCard = React.memo(({ product, wishlist, setWishlist }) => {
           <button
             type="button"
             aria-label="Add to wishlist"
-
             className={`absolute left-2.5 top-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full shadow-sm backdrop-blur motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pk-gold)] ${
-  isWishlisted
-    ? "bg-[var(--pk-maroon)] text-white"
-    : "bg-white/90 text-[var(--pk-maroon)] hover:bg-[var(--pk-maroon)] hover:text-white"
-}`}
-            
+              isWishlisted
+                ? "bg-[var(--pk-maroon)] text-white"
+                : "bg-white/90 text-[var(--pk-maroon)] hover:bg-[var(--pk-maroon)] hover:text-white"
+            }`}
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -293,15 +291,18 @@ const ProductCard = React.memo(({ product, wishlist, setWishlist }) => {
 
                 if (alreadyExists) {
                   const updatedWishlist = prev.filter(
-                    (item) => item._id !== product._id
+                    (item) => item._id !== product._id,
                   );
-                  localStorage.setItem("wishlist", JSON.stringify(updatedWishlist));
+                  localStorage.setItem(
+                    "wishlist",
+                    JSON.stringify(updatedWishlist),
+                  );
                   return updatedWishlist;
                 }
 
                 const updatedWishlist = [...prev, product];
 
-                const setItem = localStorage.setItem(
+                localStorage.setItem(
                   "wishlist",
                   JSON.stringify(updatedWishlist),
                 );
@@ -309,7 +310,6 @@ const ProductCard = React.memo(({ product, wishlist, setWishlist }) => {
               });
               setWishOpen(true);
             }}
-            
           >
             <HeartIcon className="h-5 w-5" />
           </button>
@@ -377,7 +377,6 @@ const CategoryPages = () => {
 
   const [products, setProducts] = React.useState([]);
   const [category, setCategory] = React.useState(null);
-//------------------------------------------whihlist
   const [query, setQuery] = React.useState("");
 
   const [loading, setLoading] = React.useState(true);
@@ -385,6 +384,9 @@ const CategoryPages = () => {
 
   const [error, setError] = React.useState("");
   const [loadMoreError, setLoadMoreError] = React.useState("");
+
+  // 404 state: slug galat ho to NotFound dikhao
+  const [notFound, setNotFound] = React.useState(false);
 
   const [totalProducts, setTotalProducts] = React.useState(0);
   const [hasMore, setHasMore] = React.useState(false);
@@ -407,6 +409,7 @@ const CategoryPages = () => {
     setProducts([]);
     setCategory(null);
     setQuery("");
+    setNotFound(false);
 
     setLoading(true);
     setLoadingMore(false);
@@ -460,11 +463,23 @@ const CategoryPages = () => {
 
         if (categoriesResponse?.data) {
           const categories = getCategoriesFromResponse(categoriesResponse.data);
+          const foundCategory = findCategoryBySlug(categories, slug);
 
-          setCategory(findCategoryBySlug(categories, slug));
+          setCategory(foundCategory);
+
+          // categories aaye par slug unme nahi hai -> 404
+          if (categories.length > 0 && !foundCategory) {
+            setNotFound(true);
+          }
         }
       } catch (err) {
         if (err.code === "ERR_CANCELED") return;
+
+        // backend ne khud 404 diya
+        if (err.response?.status === 404) {
+          setNotFound(true);
+          return;
+        }
 
         console.error("Error fetching category products:", err);
 
@@ -617,6 +632,9 @@ const CategoryPages = () => {
     category?.title ||
     slug?.replace(/-/g, " ") ||
     "Jewellery";
+
+  // Saare hooks ke baad hi early return (hooks order na bigde)
+  if (notFound) return <NotFound message="Category not found" />;
 
   return (
     <section
